@@ -11,5 +11,5 @@ def is_expired(exp_ts, now_ts):
 
 
 def refresh_token(client, refresh):
-    resp = client.post("/oauth/token", data={"refresh_token": refresh})
+    resp = client.post("/oauth/token", data={"refresh_token": refresh}, timeout=10)
     return resp.json()["access_token"]
