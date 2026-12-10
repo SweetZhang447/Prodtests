@@ -9,7 +9,13 @@ def chunk(items, size):
 
 
 def percent_done(completed, total):
-    """Return completion as a whole-number percentage."""
+    """Return completion as a whole-number percentage.
+
+    An empty workload (``total == 0``) has nothing left to do, so it is
+    reported as 100% complete.
+    """
+    if total == 0:
+        return 100
     return round(completed / total * 100)
 
 
