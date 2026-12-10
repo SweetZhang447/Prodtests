@@ -17,5 +17,9 @@ def test_percent_done():
     assert percent_done(3, 3) == 100
 
 
+def test_percent_done_empty_workload():
+    assert percent_done(0, 0) == 100
+
+
 def test_batch_count():
     assert batch_count(4, 2) == 2
