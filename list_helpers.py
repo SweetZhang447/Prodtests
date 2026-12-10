@@ -11,3 +11,10 @@ def chunk(items, size):
 def percent_done(completed, total):
     """Return completion as a whole-number percentage."""
     return round(completed / total * 100)
+
+
+def batch_count(n_items, size):
+    """Return how many batches chunk() produces for n_items items."""
+    if size <= 0:
+        raise ValueError("size must be positive")
+    return n_items // size
