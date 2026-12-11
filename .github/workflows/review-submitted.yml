@@ -1,0 +1,13 @@
+# Runs on every submitted review. It holds no secrets and does nothing itself:
+# it only exists so "Approve after Macroscope" can run, via workflow_run,
+# from the default branch's copy of that workflow.
+name: Review submitted
+on:
+  pull_request_review:
+    types: [submitted]
+permissions: {}
+jobs:
+  noop:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "review by ${{ github.event.review.user.login }} (${{ github.event.review.state }})"

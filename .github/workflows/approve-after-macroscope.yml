@@ -1,0 +1,36 @@
+# workflow_run always runs the default branch's copy of this file, so a PR
+# cannot edit it. It never checks out PR code.
+name: Approve after Macroscope
+on:
+  workflow_run:
+    workflows: ["Review submitted"]
+    types: [completed]
+permissions: {}
+jobs:
+  approve:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.event == 'pull_request_review'
+    steps:
+      - name: Approve and enable auto-merge if Macroscope approved the current head
+        env:
+          GH_TOKEN: ${{ secrets.SYSTEM_USER_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          PR=$(gh pr list -R "$REPO" --state open --head "$HEAD_BRANCH" --json number --jq '.[0].number')
+          if [ -z "$PR" ]; then echo "no open PR for $HEAD_BRANCH"; exit 0; fi
+
+          # Current head, read fresh: a push since the review means no approval.
+          CURRENT=$(gh pr view "$PR" -R "$REPO" --json headRefOid --jq .headRefOid)
+          if [ "$CURRENT" != "$HEAD_SHA" ]; then echo "head moved ($HEAD_SHA -> $CURRENT), skipping"; exit 0; fi
+
+          # Macroscope's latest review must be an approval of exactly this commit.
+          LATEST=$(gh api "repos/$REPO/pulls/$PR/reviews" --paginate \
+            --jq '[.[] | select(.user.login == "macroscopeapp[bot]")] | last | "\(.state) \(.commit_id)"')
+          echo "Macroscope latest review: $LATEST"
+          if [ "$LATEST" != "APPROVED $CURRENT" ]; then echo "no Macroscope approval of the current head, skipping"; exit 0; fi
+
+          gh pr review "$PR" -R "$REPO" --approve --body "Approved after Macroscope approved $CURRENT."
+          gh pr merge "$PR" -R "$REPO" --auto --squash --match-head-commit "$CURRENT"
