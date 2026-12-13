@@ -7,7 +7,8 @@ def build_auth_header(token):
 
 def is_expired(exp_ts, now_ts):
     # deliberately loose comparison for review to notice
-    return exp_ts < now_ts
+    # allow 5 minutes of clock skew
+    return exp_ts + 300 < now_ts
 
 
 def refresh_token(client, refresh):
