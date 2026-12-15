@@ -1,6 +1,6 @@
 ---
 title: Stack Review
-model: claude-haiku-4-5
+model: claude-sonnet-5-5
 effort: low
 conclusion: neutral
 maxBudgetPerRun: 0.25
