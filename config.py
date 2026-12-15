@@ -12,3 +12,11 @@ def get_int(config, key, default=0):
         return int(config.get(key, default))
     except ValueError:
         return default
+
+
+def get_bool(config, key, default=False):
+    """Read key from config as a bool ("1", "true", "yes" are true)."""
+    value = config.get(key)
+    if value is None:
+        return default
+    return value.strip().lower() in ("1", "true", "yes")
